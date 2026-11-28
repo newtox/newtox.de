@@ -1,6 +1,6 @@
 ---
 import T from './T.astro'
-import { siDiscord, siTeamspeak, siTwitch } from 'simple-icons'
+import { siDiscord, siTwitch } from 'simple-icons'
 import { discord, teamspeak, twitch } from '../data/community'
 ---
 
@@ -8,8 +8,10 @@ import { discord, teamspeak, twitch } from '../data/community'
   <article class="card" style="--tilt: -0.8deg">
     <header>
       <span class="badge">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d={siTeamspeak.path}></path>
+        <svg viewBox={teamspeak.logo.viewBox} width="22" height="22" aria-hidden="true">
+          {teamspeak.logo.paths.map((d) => (
+            <path d={d}></path>
+          ))}
         </svg>
       </span>
       <div class="head">
@@ -141,6 +143,7 @@ import { discord, teamspeak, twitch } from '../data/community'
       $('[data-off]').hidden = false
     }
 
+    const order = new Map<string, number>()
     const load = () =>
       fetch(`https://discord.com/api/guilds/${guild.dataset.guild}/widget.json`)
         .then((r) => (r.ok ? (r.json() as Promise<Widget>) : Promise.reject()))
@@ -152,7 +155,9 @@ import { discord, teamspeak, twitch } from '../data/community'
           $('[data-off]').hidden = true
 
           const max = 7
-          const faces = w.members.slice(0, max).map((m) => {
+          for (const m of w.members) if (!order.has(m.id)) order.set(m.id, Math.random())
+          const members = [...w.members].sort((x, y) => order.get(x.id)! - order.get(y.id)!)
+          const faces = members.slice(0, max).map((m) => {
             const li = document.createElement('li')
             li.dataset.status = m.status
             const img = document.createElement('img')
