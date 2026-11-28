@@ -10,6 +10,7 @@ import Lobby from '../components/Lobby.astro'
 import Loadout from '../components/Loadout.astro'
 import Gear from '../components/Gear.astro'
 import Socials from '../components/Socials.astro'
+import Community from '../components/Community.astro'
 import { pinnedRepos } from '../data/github'
 
 const year = new Date().getFullYear()
@@ -87,6 +88,16 @@ const repos = await pinnedRepos('newtox')
         <T k="gear" />
       </Sticker>
       <Gear />
+    </section>
+
+    <section class="panel">
+      <Sticker tilt={1.5} alt>
+        <T k="community" />
+      </Sticker>
+      <p class="lead">
+        <T k="communityIntro" />
+      </p>
+      <Community />
     </section>
 
     <section class="panel">

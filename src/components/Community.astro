@@ -1,0 +1,414 @@
+---
+import T from './T.astro'
+import { siDiscord, siTeamspeak } from 'simple-icons'
+import { discord, teamspeak } from '../data/community'
+---
+
+<div class="grid">
+  <article class="card" style="--tilt: -0.8deg">
+    <header>
+      <span class="badge">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d={siTeamspeak.path}></path>
+        </svg>
+      </span>
+      <div class="head">
+        <h3>TeamSpeak</h3>
+        <span class="sub">{teamspeak.name}</span>
+      </div>
+    </header>
+    <button type="button" class="host" data-copy={teamspeak.host}>
+      <code>{teamspeak.host}</code>
+      <span class="hint" data-copy-label>
+        <T k="copyHost" />
+      </span>
+    </button>
+    <footer>
+      <a class="main" href={teamspeak.invite} target="_blank" rel="noopener">
+        <T k="connect" /> ↗
+      </a>
+      <a href={teamspeak.index} target="_blank" rel="noopener">
+        TS3index ↗
+      </a>
+    </footer>
+  </article>
+
+  <article class="card alt" style="--tilt: 0.8deg" id="guild" data-guild={discord.id} data-state="loading">
+    <header>
+      <span class="icon">
+        <img src={discord.icon} alt="" width="48" height="48" />
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d={siDiscord.path}></path>
+        </svg>
+      </span>
+      <div class="head">
+        <h3>Discord</h3>
+        <span class="sub" data-guild-name>
+          {discord.name}
+        </span>
+      </div>
+    </header>
+    <div class="live" data-live hidden>
+      <span class="count">
+        <i class="pulse"></i>
+        <b data-count>0</b> <T k="online" />
+      </span>
+      <ul class="faces" data-faces></ul>
+    </div>
+    <p class="off" data-off hidden>
+      <T k="widgetOff" />
+    </p>
+    <footer>
+      <a class="main" data-invite target="_blank" rel="noopener" hidden>
+        <T k="join" /> ↗
+      </a>
+    </footer>
+  </article>
+</div>
+
+<script>
+  import { bi } from '../scripts/lang'
+
+  type Widget = {
+    name: string
+    instant_invite: string | null
+    presence_count: number
+    members: { id: string; username: string; avatar_url: string; status: string }[]
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]')!
+    let timer: ReturnType<typeof setTimeout> | undefined
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!)
+      } catch {
+        return
+      }
+      label.replaceChildren(bi('copied'))
+      btn.classList.add('done')
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        label.replaceChildren(bi('copyHost'))
+        btn.classList.remove('done')
+      }, 1600)
+    })
+  }
+
+  const guild = document.getElementById('guild')
+  if (guild) {
+    const $ = <T extends HTMLElement>(sel: string) => guild.querySelector<T>(sel)!
+    const fail = () => {
+      guild.dataset.state = 'off'
+      $('[data-off]').hidden = false
+    }
+
+    const load = () =>
+      fetch(`https://discord.com/api/guilds/${guild.dataset.guild}/widget.json`)
+        .then((r) => (r.ok ? (r.json() as Promise<Widget>) : Promise.reject()))
+        .then((w) => {
+          guild.dataset.state = 'on'
+          $('[data-guild-name]').textContent = w.name
+          $('[data-count]').textContent = String(w.presence_count)
+          $('[data-live]').hidden = false
+          $('[data-off]').hidden = true
+
+          const max = 7
+          const faces = w.members.slice(0, max).map((m) => {
+            const li = document.createElement('li')
+            li.dataset.status = m.status
+            const img = document.createElement('img')
+            img.src = m.avatar_url
+            img.alt = ''
+            img.title = m.username
+            img.width = 34
+            img.height = 34
+            img.loading = 'lazy'
+            li.append(img)
+            return li
+          })
+          const rest = w.presence_count - faces.length
+          if (rest > 0) {
+            const li = document.createElement('li')
+            li.className = 'more'
+            li.textContent = `+${rest}`
+            faces.push(li)
+          }
+          $('[data-faces]').replaceChildren(...faces)
+
+          const invite = $<HTMLAnchorElement>('[data-invite]')
+          invite.hidden = !w.instant_invite
+          if (w.instant_invite) invite.href = w.instant_invite
+        })
+
+    load().catch(fail)
+    setInterval(() => load().catch(() => {}), 60_000)
+  }
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    background: #0007;
+    border: 2px solid #fff1;
+    transform: rotate(var(--tilt));
+    transition:
+      transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1),
+      border-color 0.2s;
+  }
+  .card:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+    border-color: #fff4;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px 18px 12px 16px;
+    border: 3px solid #000;
+    flex: none;
+    background: var(--mine);
+    transition: background 0.4s;
+  }
+  .alt .badge {
+    background: var(--theirs);
+  }
+  .badge svg {
+    fill: #111;
+  }
+  .icon {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+  .icon img {
+    width: 100%;
+    height: 100%;
+    border-radius: 16px 20px 14px 18px;
+    border: 3px solid #000;
+    object-fit: cover;
+    background: var(--theirs);
+    transition: border-radius 0.3s;
+  }
+  .card:hover .icon img {
+    border-radius: 50%;
+  }
+  .icon svg {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    box-sizing: content-box;
+    padding: 4px;
+    border-radius: 50%;
+    border: 2px solid #000;
+    background: var(--theirs);
+    fill: #111;
+    transition: background 0.4s;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+  .sub {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fffb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .host {
+    font: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px dashed #fff4;
+    background: #0006;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .host:hover {
+    border-color: var(--mine);
+  }
+  .host.done {
+    border-style: solid;
+    border-color: var(--mine);
+    background: color-mix(in srgb, var(--mine) 18%, #0006);
+  }
+  .host code {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .host .hint {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fffa;
+    white-space: nowrap;
+  }
+  .host.done .hint {
+    color: var(--mine);
+  }
+  .live {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #3ee07a;
+  }
+  .count b {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .pulse {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3ee07a;
+  }
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid #3ee07a;
+    animation: ping 1.8s ease-out infinite;
+  }
+  .faces {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 8px;
+    display: flex;
+  }
+  .faces :global(li) {
+    --ring: #3ee07a;
+    margin-left: -8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid #14121b;
+    box-shadow: 0 0 0 2px var(--ring);
+    background: #222;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .faces :global(li[data-status='idle']) {
+    --ring: #ffb21f;
+  }
+  .faces :global(li[data-status='dnd']) {
+    --ring: #ff4d4d;
+  }
+  .faces :global(li:hover) {
+    transform: translateY(-4px) rotate(-6deg);
+    z-index: 1;
+  }
+  .faces :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .faces :global(.more) {
+    --ring: #fff3;
+    display: grid;
+    place-items: center;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #111;
+    background: var(--theirs);
+    transition: background 0.4s;
+  }
+  .off {
+    margin: 0;
+    color: #fff9;
+    font-size: 0.9rem;
+  }
+  footer {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  footer:empty {
+    display: none;
+  }
+  footer a {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fff;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 2px solid #fff3;
+    background: #fff1;
+  }
+  footer a:hover {
+    background: #fff;
+    color: #111;
+  }
+  footer a.main {
+    color: #111;
+    background: var(--mine);
+    border-color: #000;
+    box-shadow: 0 3px 0 #000;
+    transition: background 0.4s;
+  }
+  .alt footer a.main {
+    background: var(--theirs);
+  }
+  footer a.main:hover {
+    transform: translateY(-2px);
+  }
+  @keyframes ping {
+    to {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+</style>
