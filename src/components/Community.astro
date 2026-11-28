@@ -1,7 +1,7 @@
 ---
 import T from './T.astro'
-import { siDiscord, siTeamspeak } from 'simple-icons'
-import { discord, teamspeak } from '../data/community'
+import { siDiscord, siTeamspeak, siTwitch } from 'simple-icons'
+import { discord, teamspeak, twitch } from '../data/community'
 ---
 
 <div class="grid">
@@ -61,6 +61,44 @@ import { discord, teamspeak } from '../data/community'
     <footer>
       <a class="main" data-invite target="_blank" rel="noopener" hidden>
         <T k="join" /> ↗
+      </a>
+    </footer>
+  </article>
+  <article class="card" style="--tilt: -0.6deg" id="stream" data-login={twitch.login} data-state="off">
+    <header>
+      <span class="icon">
+        <img src={twitch.avatar} alt="" width="48" height="48" data-stream-avatar />
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d={siTwitch.path}></path>
+        </svg>
+      </span>
+      <div class="head">
+        <h3>Twitch</h3>
+        <span class="sub">{twitch.login}</span>
+      </div>
+    </header>
+    <div class="onair" data-onair hidden>
+      <span class="count">
+        <i class="pill">
+          <T k="live" />
+        </i>
+        <b data-viewers>0</b> <T k="viewers" />
+      </span>
+      <span class="title" data-stream-title></span>
+      <span class="sub" data-stream-game></span>
+    </div>
+    <p class="off" data-offair>
+      <T k="streamOffline" />
+    </p>
+    <footer>
+      <a class="main" href={twitch.url} target="_blank" rel="noopener">
+        <span data-cta-live hidden>
+          <T k="watch" />
+        </span>
+        <span data-cta-off>
+          <T k="follow" />
+        </span>{' '}
+        ↗
       </a>
     </footer>
   </article>
@@ -143,6 +181,38 @@ import { discord, teamspeak } from '../data/community'
 
     load().catch(fail)
     setInterval(() => load().catch(() => {}), 60_000)
+  }
+  const stream = document.getElementById('stream')
+  if (stream) {
+    const $ = <T extends HTMLElement>(sel: string) => stream.querySelector<T>(sel)!
+    const api = (what: string) =>
+      fetch(`https://decapi.me/twitch/${what}/${stream.dataset.login}`).then((r) =>
+        r.ok ? r.text() : Promise.reject(),
+      )
+
+    api('avatar')
+      .then((url) => url.startsWith('https://') && ($<HTMLImageElement>('[data-stream-avatar]').src = url.trim()))
+      .catch(() => {})
+
+    const check = () =>
+      api('uptime')
+        .then(async (uptime) => {
+          const live = !/offline|error|not found/i.test(uptime)
+          stream.dataset.state = live ? 'on' : 'off'
+          $('[data-onair]').hidden = !live
+          $('[data-offair]').hidden = live
+          $('[data-cta-live]').hidden = !live
+          $('[data-cta-off]').hidden = live
+          if (!live) return
+          const [viewers, title, game] = await Promise.all([api('viewercount'), api('title'), api('game')])
+          $('[data-viewers]').textContent = /^\d+$/.test(viewers.trim()) ? viewers.trim() : '–'
+          $('[data-stream-title]').textContent = title.trim()
+          $('[data-stream-game]').textContent = game.trim()
+        })
+        .catch(() => {})
+
+    check()
+    setInterval(check, 120_000)
   }
 </script>
 
@@ -404,6 +474,42 @@ import { discord, teamspeak } from '../data/community'
   }
   footer a.main:hover {
     transform: translateY(-2px);
+  }
+  .onair {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .onair .title {
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pill {
+    font-style: normal;
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 2px solid #000;
+    background: #ff3b3b;
+    color: #fff;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  #stream .count {
+    color: #ff8a8a;
+  }
+  #stream[data-state='on'] {
+    border-color: #ff3b3b88;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.6;
+    }
   }
   @keyframes ping {
     to {

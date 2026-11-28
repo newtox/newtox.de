@@ -10,3 +10,9 @@ export const teamspeak = {
   invite: 'https://tmspk.gg/5VYPdz26',
   index: 'https://ts3index.com/server/307079',
 }
+
+export const twitch = {
+  login: 'newtox_',
+  url: 'https://twitch.tv/newtox_',
+  avatar: 'https://avatars.githubusercontent.com/u/39810250?s=128',
+}
