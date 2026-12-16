@@ -41,6 +41,7 @@ type Node = {
   languages: { nodes: { name: string; color: string | null }[] }
 }
 
+// import.meta.env covers a local .env file, process.env the token Docker mounts during the build.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 
 export async function pinnedRepos(login: string): Promise<Repo[]> {

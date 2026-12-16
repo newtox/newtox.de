@@ -6,6 +6,7 @@ RUN pnpm install --frozen-lockfile
 COPY astro.config.mjs tsconfig.json ./
 COPY public ./public
 COPY src ./src
+# Pinned repos are fetched during pnpm build. BUILD_ID changes every run so this step never comes from the cache.
 ARG BUILD_ID
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN echo "build $BUILD_ID" && pnpm build
 

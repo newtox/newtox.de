@@ -32,6 +32,7 @@ export function subscribe(onData: (p: Presence) => void, onMissing: () => void) 
 
   fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`)
     .then((r) => r.json())
+    // Lanyard only tracks users who are on its Discord server.
     .then((j) => (j.success ? onData(j.data) : j.error?.code === 'user_not_monitored' && onMissing()))
     .catch(() => {})
 
@@ -44,6 +45,7 @@ export function subscribe(onData: (p: Presence) => void, onMissing: () => void) 
     }
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data)
+      // Lanyard ops: 0 = event, 1 = hello, 2 = initialize, 3 = heartbeat.
       if (msg.op === 1) {
         clearInterval(beat)
         beat = setInterval(() => ws.send(JSON.stringify({ op: 3 })), msg.d.heartbeat_interval)

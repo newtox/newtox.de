@@ -3,6 +3,7 @@ name: Docker image
 on:
   push:
     branches: [main]
+  # Nightly rebuild so the pinned repos and stars on the site stay current.
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
