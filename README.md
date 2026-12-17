@@ -22,7 +22,7 @@ Personal website of Newtox aka Justin. Built with Astro as a fully static site, 
 - English and German, picked from the browser language
 - Self-hosted fonts (Rubik, Rubik Spray Paint), no requests to Google Fonts
 
-## Development
+## Local setup
 
 ```bash
 git clone https://github.com/newtox/newtox.de.git
@@ -74,6 +74,26 @@ newtox.de {
 - Social links and Discord ID: `src/data/socials.ts`
 - Texts in both languages: `src/data/i18n.ts`
 - Splatfest color pairs: `src/data/theme.ts`
+
+## Contributing
+
+Bug reports and ideas are welcome as issues. If you want to change something yourself:
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m 'Add your feature'`
+4. Push the branch: `git push origin feature/your-feature`
+5. Open a pull request
+
+How to run it locally is described under [Local setup](#local-setup). For bigger changes, please open an issue first so we can talk about it.
+
+## License
+
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)** License.
+
+- **License**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+By contributing, you agree that your contributions will be licensed under the same license.
 
 ## Contact
 
