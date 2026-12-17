@@ -4,6 +4,7 @@ export type Team = 0 | 1
 
 const root = () => document.documentElement
 
+/** Reads the current color pair and team from the page. mine is the color of the visitor's team, theirs the other one. */
 export function state() {
   const pair = Number(root().dataset.pair ?? 0)
   const team = (Number(root().dataset.team ?? 0) === 1 ? 1 : 0) as Team
@@ -19,6 +20,7 @@ export function state() {
   }
 }
 
+/** Sets the color pair and the team on the page and tells the other scripts about the change. */
 export function apply(pair: number, team: Team) {
   const p = pairs[pair]
   const el = root()
@@ -29,12 +31,14 @@ export function apply(pair: number, team: Team) {
   window.dispatchEvent(new CustomEvent('theme:change'))
 }
 
+/** Switches to the other team and starts the color wave from where the visitor clicked. */
 export function swapTeam(x: number, y: number) {
   const s = state()
   apply(s.pair, s.team === 0 ? 1 : 0)
   window.dispatchEvent(new CustomEvent('team:wave', { detail: { x, y } }))
 }
 
+/** Picks another random color pair, never the current one. */
 export function reroll() {
   const s = state()
   let next = s.pair
@@ -42,6 +46,7 @@ export function reroll() {
   apply(next, s.team)
 }
 
+/** Asks the ink canvas to draw a splat at the given position. */
 export function splat(x: number, y: number, team: Team = state().team, big = true) {
   window.dispatchEvent(new CustomEvent('ink:splat', { detail: { x, y, team, big } }))
 }

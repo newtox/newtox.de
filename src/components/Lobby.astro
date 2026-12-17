@@ -124,6 +124,7 @@ import { siSpotify } from 'simple-icons'
 
   const appIcons = new Map<string, Promise<string | null>>()
 
+  /** Loads the icon of a game from Discord's public app info, once per game. */
   function gameIcon(id: string) {
     let icon = appIcons.get(id)
     if (!icon) {
@@ -139,6 +140,7 @@ import { siSpotify } from 'simple-icons'
   }
 
 
+  /** Whether the activity is Spotify, which gets its own player card instead of an activity card. */
   function isSpotify(a: Activity) {
     return a.id?.startsWith('spotify:') || (a.type === 2 && a.name === 'Spotify')
   }
@@ -153,6 +155,7 @@ import { siSpotify } from 'simple-icons'
     t.hidden = !text
   }
 
+  /** Builds the line above an activity, like "Playing {name}", in both languages. */
   function kicker(key: 'playing' | 'listeningTo' | 'watching' | 'competing', name: string) {
     const wrap = document.createElement('span')
     for (const l of ['en', 'de'] as const) {
@@ -164,6 +167,7 @@ import { siSpotify } from 'simple-icons'
     return wrap
   }
 
+  /** Builds the card of one activity from the template: image, name, details and elapsed time. */
   function card(a: Activity) {
     const tpl = $<HTMLTemplateElement>('[data-act-tpl]')
     const el = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement
@@ -205,6 +209,7 @@ import { siSpotify } from 'simple-icons'
     el.hidden = !text
   }
 
+  /** Shows a new presence: status, name, avatar, custom status, Spotify and the other activities. */
   function render(p: Presence) {
     current = p
     const status = p.discord_status ?? 'offline'
@@ -239,6 +244,7 @@ import { siSpotify } from 'simple-icons'
     tick()
   }
 
+  /** Updates the Spotify progress and the elapsed times of the activities every second. */
   function tick() {
     if (!current) return
     const now = Date.now()

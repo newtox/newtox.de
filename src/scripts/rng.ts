@@ -1,3 +1,7 @@
+/**
+ * A small random number generator that always gives the same numbers for the same seed,
+ * so a splat looks the same every time it's redrawn.
+ */
 export function mulberry32(seed: number) {
   let a = seed >>> 0
   return () => {

@@ -6,6 +6,10 @@ type Splat = { x: number; y: number; r: number; team: Team; seed: number; drops:
 const COLS = 72
 const MAX = 900
 
+/**
+ * Starts the ink layer on the canvas: clicks and drags paint splats in the team color,
+ * and the covered share of both colors is reported for the turf meter.
+ */
 export function mountInk(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -21,6 +25,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
 
   const colorOf = (team: Team) => (team === 0 ? state().a : state().b)
 
+  /** Draws an irregular round blob from n points with curved edges. jag sets how uneven the edge is. */
   function blob(x: number, y: number, r: number, rand: () => number, n: number, jag: number) {
     const pts: [number, number][] = []
     for (let i = 0; i < n; i++) {
@@ -40,6 +45,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     ctx!.fill()
   }
 
+  /** Draws a splat. Big splats also get flying drops and sometimes a drip running down. */
   function draw(s: Splat) {
     const c = ctx!
     const rand = mulberry32(s.seed)
@@ -84,6 +90,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     mark(s)
   }
 
+  /** Marks the grid cells the splat covers, to work out how much of the page each color has. */
   function mark(s: Splat) {
     const cell = w / COLS
     const cx = s.x * w
@@ -102,6 +109,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     }
   }
 
+  /** Counts the covered cells per color and sends the share of both teams to the turf meter. */
   function report() {
     let a = 0
     let b = 0
@@ -118,6 +126,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     window.dispatchEvent(new CustomEvent('ink:coverage', { detail: { mine, theirs } }))
   }
 
+  /** Clears the canvas and draws all splats again, e.g. after a resize or a color change. */
   function redrawAll() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     ctx!.setTransform(1, 0, 0, 1, 0, 0)
@@ -128,6 +137,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     report()
   }
 
+  /** Adapts the canvas to the window size and pixel density (at most 2x) and redraws everything. */
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     w = window.innerWidth
@@ -138,6 +148,7 @@ export function mountInk(canvas: HTMLCanvasElement) {
     redrawAll()
   }
 
+  /** Adds a big or small splat with a random size. Only the newest splats are kept, so it stays fast. */
   function add(x: number, y: number, team: Team, big: boolean) {
     const base = Math.min(w, h)
     const r = big ? base * (0.045 + Math.random() * 0.05) : base * (0.012 + Math.random() * 0.01)

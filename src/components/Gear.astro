@@ -38,6 +38,7 @@ const first = gear[0].id
   const buttons = root.querySelectorAll<HTMLButtonElement>('[data-tab-btn]')
   const items = [...list.querySelectorAll<HTMLLIElement>('li')]
 
+  /** Shows the items of a tab (or all) and restarts the pop-in animation. */
   function show(tab: string) {
     root.dataset.tab = tab
     for (const b of buttons) b.setAttribute('aria-selected', String(b.dataset.tabBtn === tab))

@@ -26,6 +26,10 @@ export type Presence = {
   } | null
 }
 
+/**
+ * Loads the Discord presence from Lanyard and keeps it up to date over a WebSocket.
+ * Reconnects after a drop, at most a few times. onMissing runs if Lanyard doesn't track the user.
+ */
 export function subscribe(onData: (p: Presence) => void, onMissing: () => void) {
   let beat: ReturnType<typeof setInterval> | undefined
   let retry = 0
@@ -36,6 +40,7 @@ export function subscribe(onData: (p: Presence) => void, onMissing: () => void) 
     .then((j) => (j.success ? onData(j.data) : j.error?.code === 'user_not_monitored' && onMissing()))
     .catch(() => {})
 
+  /** Opens the WebSocket, subscribes to the user and answers Lanyard's heartbeat. */
   function connect() {
     let ws: WebSocket
     try {
@@ -65,6 +70,10 @@ export function subscribe(onData: (p: Presence) => void, onMissing: () => void) 
   connect()
 }
 
+/**
+ * The image URL of an activity (large or small asset), for Discord media, Spotify and app assets.
+ * Null if the activity has no image.
+ */
 export function activityImage(a: Activity, small = false) {
   const img = small ? a.assets?.small_image : a.assets?.large_image
   if (!img) return null
@@ -74,6 +83,7 @@ export function activityImage(a: Activity, small = false) {
   return null
 }
 
+/** Formats milliseconds as m:ss, or h:mm:ss from one hour on. */
 export function clock(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000))
   const h = Math.floor(s / 3600)
