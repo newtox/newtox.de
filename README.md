@@ -74,3 +74,9 @@ newtox.de {
 - Social links and Discord ID: `src/data/socials.ts`
 - Texts in both languages: `src/data/i18n.ts`
 - Splatfest color pairs: `src/data/theme.ts`
+
+## Contact
+
+Have questions or found a bug?
+- Open an issue on GitHub
+- Or reach out to me at [justin.lys26@gmail.com](mailto:justin.lys26@gmail.com)
